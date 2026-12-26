@@ -1,0 +1,27 @@
+{
+  "bank_name": "Example Community Bank",
+  "account_holder": "Alex Example",
+  "account_type": "Checking",
+  "account_number": "XXXX0042",
+  "statement_date": "2025-03-02",
+  "statement_period": {
+    "start": "2025-02-01",
+    "end": "2025-02-28"
+  },
+  "transactions": [
+    {
+      "date": "2025-02-03",
+      "description": "PAYROLL DEPOSIT",
+      "debit": null,
+      "credit": "1,250.00",
+      "balance": "2,500.00"
+    },
+    {
+      "date": "2025-02-05",
+      "description": "CARD PURCHASE",
+      "debit": "42.50",
+      "credit": null,
+      "balance": "2,457.50"
+    }
+  ]
+}

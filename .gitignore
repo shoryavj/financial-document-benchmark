@@ -1,0 +1,6 @@
+node_modules/
+__pycache__/
+regenerated-v1/
+.env*
+.DS_Store
+prediction.json

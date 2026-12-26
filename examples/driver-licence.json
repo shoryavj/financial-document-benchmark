@@ -1,0 +1,9 @@
+{
+  "full_name": "Alex Example",
+  "licence_number": "SAMPLE-CA-000",
+  "issuing_state": "California",
+  "date_of_birth": "1990-07-08",
+  "issue_date": "2024-05-10",
+  "expiry_date": "2029-07-08",
+  "address": "10 Sample Way, Demo City, CA 00000"
+}

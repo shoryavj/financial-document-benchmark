@@ -1,0 +1,12 @@
+{
+  "buyer_names": [
+    "Alex Example",
+    "Jamie Example"
+  ],
+  "seller_names": [
+    "Sample Homes LLC"
+  ],
+  "property_address": "10 Sample Way, Demo City, CA 00000",
+  "purchase_price": "$325,000.00",
+  "closing_date": "2025-04-18"
+}
