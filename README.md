@@ -1,8 +1,18 @@
 # Reading financial documents under blur
 
-How much does blur affect the accuracy, response time and cost of extracting printed values from US financial documents? When would asking a person to check a field prevent an error?
+How does image blur affect the accuracy, response time and cost of extracting printed information from US financial documents?
 
-**Status — pilot protocol and working examples.** The full comparison is pending. This release contains three synthetic documents for testing the tools. These examples are public development data and should be excluded from any held-out evaluation.
+**Pilot protocol v0.2 · Full comparison pending.** This repository contains the prompts, response schemas, scoring code, blur generator and three synthetic examples. The examples are development data. Exclude them from held-out evaluations.
+
+## Research progress
+
+| Date | Milestone |
+|---|---|
+| 19 Dec 2026 | Prepared 50 synthetic documents and their reference answers. Generated seven image conditions for each document. |
+| 24 Dec 2026 | [Checked the prompts on 24 clear documents](PROMPT_TEST.md). Two bank statements exposed different errors. |
+| 26 Dec 2026 | Published the [updated methodology](#pilot-design) and [scoring rules](SCORING.md) before running the full pilot. |
+
+**Next** — compare models on the same 350 document versions. [Version history](CHANGELOG.md)
 
 ## Try it locally
 
@@ -26,7 +36,7 @@ python3 score.py samples/pay-stub/answer-sheet.json prediction.json
 
 | Document and prompt | Scored items | Sample |
 |---|---|---|
-| [Bank statement](prompts/bank-statement.txt) | Six fields plus five cells per transaction, first two transactions on each page | [Example response](examples/bank-statement.json) |
+| [Bank statement](prompts/bank-statement.txt) | Six fields plus six cells per transaction, up to two transactions per page | [Example response](examples/bank-statement.json) |
 | [W-2](prompts/w2.txt) | Tax year, employee, employer, wages | [Image and key](samples/w2/) |
 | [Pay stub](prompts/pay-stub.txt) | Employee, employer, pay date, current gross and net pay | [Image and key](samples/pay-stub/) |
 | [Purchase agreement](prompts/purchase-agreement.txt) | Buyers, sellers, address, price, closing date | [Two pages and key](samples/purchase-agreement/) |
@@ -34,19 +44,30 @@ python3 score.py samples/pay-stub/answer-sheet.json prediction.json
 
 Use the matching [JSON schema](schemas/) for each response. The [examples](examples/) illustrate the format with fictional values. The answer sheets in samples correspond to the actual pages.
 
+### Reading a transaction
+
+Use the printed column heading. For a withdrawal of $150, two layouts produce different answers.
+
+| Printed column and value | `amount` | `debit` | `credit` |
+|---|---|---|---|
+| Amount shows −150.00 | `"-150.00"` | `null` | `null` |
+| Debit shows 150.00 | `null` | `"150.00"` | `null` |
+
+Keep the original sign and column. Score printed values separately from blank cells so a layout with more empty cells cannot inflate reading accuracy.
+
 ## Pilot design
 
 - Ten synthetic documents per category give 50 documents and 91 pages. Seven versions produce 350 document inputs and 637 page images. The independent sample size remains 50.
 - Begin with the original PNGs, longest side 1,684 pixels. Generate each condition directly from those pixels. Gaussian blur uses sigma 1, 2 or 3 pixels, approximated with three extended box passes per axis. Horizontal motion blur averages over 3, 9 or 15 pixels. Both replicate edges. Equal numeric settings do not imply equal difficulty.
 - Send all pages in order under one condition, with only the corresponding prompt and response format. Keep answers, filenames and condition labels out of the request. Use the same inputs across models.
-- Plan three repetitions per supported configuration. Randomize order and record it. Specify model versions, reasoning options, API route, region, service tier and output allowance before comparison. Disable caching where possible and record reported reuse. Missing usage stays unknown.
+- Use Off and Medium reasoning where supported. Run each input three times per supported setting, giving 1,050 requests per setting per model. Compare models at shared settings and report unsupported settings separately. Randomize order and record it. Specify model versions, reasoning options, API route, region, service tier and output allowance before comparison. Disable caching where possible and record reported reuse. Missing usage stays unknown.
 - Measure time from request dispatch to complete response. Track preprocessing, errors, retries, token usage and costs separately. Document the pricing date. Compare within each document category and group repeated observations by source document when estimating uncertainty.
 - Apply the [scoring rules](SCORING.md). The scorer expects normalized ISO dates and US dollar strings. Validate schema compliance separately. Omitted fields lose individual points. Use `--incomplete` for truncated requests to score the whole response zero. Unparseable JSON also scores zero. Transaction rows align by position.
 - Select the size of a separate main study after examining pilot variability. Synthetic blur does not represent every camera or scanning defect.
 
-## Planned safety experiment
+## Possible follow-up on human review
 
-The current prompts require a best reading for visible text. A wrong answer alone cannot establish confidence. A separate experiment will let models flag uncertain fields for review, distinguish absent fields from unreadable ones and report confidence. Compare incorrect answers that escape review, correct answers unnecessarily referred and accuracy at matched review rates. Freeze these prompts and thresholds before testing.
+The current prompts require a best reading for visible text. A wrong answer alone cannot establish confidence. A separate experiment could let models flag uncertain fields for review, distinguish absent fields from unreadable ones and report confidence. Compare incorrect answers that escape review, correct answers unnecessarily referred and accuracy at matched review rates. Freeze these prompts and thresholds before testing.
 
 This research concerns document reading only. It makes no decisions about people, creditworthiness, fraud or document authenticity.
 

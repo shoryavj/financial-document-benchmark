@@ -1,7 +1,7 @@
 import json
 import unittest
 from pathlib import Path
-from score import score, same
+from score import score, same, decode
 
 
 class Scoring(unittest.TestCase):
@@ -18,11 +18,36 @@ class Scoring(unittest.TestCase):
         got = json.loads(json.dumps(key))
         row = got["transactions"].pop()
         got["transactions"][0]["debit"] = "0"
-        self.assertEqual(score(key, got)["correct"], 10)
+        result = score(key, got)
+        self.assertEqual((result["correct"], result["total"]), (10, 14))
+        self.assertEqual((result["blank_correct"], result["blank_total"]), (1, 4))
+        self.assertEqual(result["missing_rows"], 1)
         got["transactions"].extend([row, row])
         self.assertEqual(score(key, got)["extra_rows"], 1)
         got["transactions"][0]["debit"], got["transactions"][0]["credit"] = "1250", None
-        self.assertEqual(score(key, got)["correct"], 14)
+        self.assertEqual(score(key, got)["correct"], 13)
+        self.assertEqual(score(key, got)["blank_correct"], 3)
+
+    def test_signed_amount(self):
+        key = {"transactions": [{"amount": "-150.00", "debit": None, "credit": None}]}
+        for value, correct in [("($150)", 1), ("150", 0), (None, 0), ("-150.01", 0)]:
+            with self.subTest(value=value):
+                got = {"transactions": [{"amount": value, "debit": None, "credit": None}]}
+                self.assertEqual(score(key, got)["correct"], correct)
+        moved = {"transactions": [{"amount": None, "debit": "150", "credit": None}]}
+        result = score(key, moved)
+        self.assertEqual((result["correct"], result["blank_correct"]), (0, 1))
+        self.assertEqual(score(key, {}, True)["blank_correct"], 0)
+
+    def test_licence_name(self):
+        name = "Alex M. Reed-Wu"
+        self.assertTrue(same("full_name", name, "alex  m. reed-wu"))
+        for wrong in ["Reed-Wu Alex M.", "Alex Reed-Wu", "Alex M. Reed Wu"]:
+            self.assertFalse(same("full_name", name, wrong))
+
+    def test_invalid_json(self):
+        for raw in ['{"x": 1, "x": 2}', '{"x": NaN}', '{']:
+            self.assertIsNone(decode(raw))
 
     def test_fields(self):
         self.assertTrue(same("wages", "($1,234.50)", "-1234.5"))

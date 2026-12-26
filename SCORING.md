@@ -13,7 +13,7 @@ Scoring rules are defined separately below for each document type.
 - Statement period: start and end must both match to earn one point.
 - Absent information or blank cells: null is correct.
 - Present information returned incorrectly, omitted or as null: 0 points.
-- An incomplete response: all expected fields and transaction cells score 0. Record the failure cause separately.
+- Failed, truncated or unparseable responses score zero. For complete objects, an omitted key loses its individual point. Track schema violations separately.
 
 ## Bank statement scoring — amounts
 - Compare the exact monetary value using decimal arithmetic.
@@ -23,7 +23,12 @@ Scoring rules are defined separately below for each document type.
 - A printed zero is a value; a blank cell is null. They are not interchangeable.
 
 ## Bank statement scoring — transaction cells
-- Score date, description, debit, credit and balance separately: up to five points per requested row.
+- Check six keys per row. Use the first two actual transactions per page in printed order across all sections. Skip balance-only rows, headings and totals.
+- If a column is labeled Amount, copy its signed string into `amount`. Set `debit` and `credit` to null, even if the section title indicates the direction.
+- In separate debit and credit columns, copy the value from its printed column. Set `amount` and any blank cells to null. Include a balance only when printed on that row.
+- For example, a printed amount of `-150.00` belongs in `amount`. Returning `150.00` under `debit` misses the amount and incorrectly fills a blank.
+- Across headers and transaction cells, use `correct / total` for reference values that are present, and `blank_correct / blank_total` for expected nulls. Only an explicit null passes a blank check. Report a zero denominator as unavailable. The period remains one field.
+- The `points` map includes both groups. A document is error-free only if both groups match and there are no missing or extra rows.
 - Match rows to the checked answer sheet in page order, then row order. Wrapped description lines belong to the same transaction.
 - Use date, text and amount rules above for the corresponding cells.
 - A value in the wrong row or column is incorrect, even if it appears elsewhere in the document.
@@ -33,7 +38,7 @@ Scoring rules are defined separately below for each document type.
 
 ## ID scoring
 - Seven fields; one point each, no partial credit within a field.
-- Full name: match ignoring capitalization and extra spaces.
+- Compare first, middle (if present) and last names in that order. Preserve initials and hyphens. Ignore capitalization and extra spaces.
 - Licence number: exact match, including letters, leading zeros and masking.
 - Issuing state: accept the equivalent state abbreviation or full name.
 - Date of birth, issue date and expiry date: each must match after normalization to YYYY-MM-DD.
@@ -75,7 +80,7 @@ Scoring rules are defined separately below for each document type.
 - Incomplete response: 0/5.
 
 ## Reporting
-- Field accuracy: correct scored items divided by expected scored items.
+- Divide correct items by expected items. For banks, report printed and blank scores separately as specified above.
 - Keep each document type separate: its own scoring rules and accuracy, speed and cost results. Do not calculate a combined score across types.
 - Scoring rules for all five document types are defined separately above. Preserve per-document scores.
 - Speed: time to receive the complete answer.

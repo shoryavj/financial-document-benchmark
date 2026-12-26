@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Bank statement extraction v1",
+  "title": "Bank statement extraction v2",
   "type": "object",
   "properties": {
     "bank_name": {
@@ -88,6 +88,13 @@
             ],
             "pattern": "\\S"
           },
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "\\S"
+          },
           "debit": {
             "type": [
               "string",
@@ -113,6 +120,7 @@
         "required": [
           "date",
           "description",
+          "amount",
           "debit",
           "credit",
           "balance"

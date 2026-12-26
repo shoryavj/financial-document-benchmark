@@ -14,14 +14,16 @@
       "description": "PAYROLL DEPOSIT",
       "debit": null,
       "credit": "1,250.00",
-      "balance": "2,500.00"
+      "balance": "2,500.00",
+      "amount": null
     },
     {
       "date": "2025-02-05",
       "description": "CARD PURCHASE",
       "debit": "42.50",
       "credit": null,
-      "balance": "2,457.50"
+      "balance": "2,457.50",
+      "amount": null
     }
   ]
 }
