@@ -1,0 +1,29 @@
+{
+  "bank_name": "FINANCIAL INSTITUTION A",
+  "account_holder": "RYAN LANG",
+  "account_type": "Premium Savings Account",
+  "account_number": "932709584",
+  "statement_date": "2026-06-29",
+  "statement_period": {
+    "start": "2026-01-01",
+    "end": "2026-02-28"
+  },
+  "transactions": [
+    {
+      "date": "2026-01-01",
+      "description": "ATM Cash Withdrawal - Location: Station #4433 2531 Johnson Street - Auth Entry",
+      "debit": null,
+      "credit": "1,081.93",
+      "balance": "23,708.96",
+      "amount": null
+    },
+    {
+      "date": "2026-01-01",
+      "description": "ATM Cash Withdrawal - Location: Station #6523 935 Navarro Forest Suite 294 - Auth Entry",
+      "debit": "919.37",
+      "credit": null,
+      "balance": "22,789.59",
+      "amount": null
+    }
+  ]
+}

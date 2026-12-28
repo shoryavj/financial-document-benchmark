@@ -6,7 +6,7 @@ How does image blur affect the accuracy, response time and cost of extracting pr
 
 We compared four models on 50 synthetic documents under seven image conditions. At Medium reasoning, all four read every requested field on the original W-2s, pay stubs and purchase agreements correctly. With 15-pixel motion blur, purchase agreement accuracy ranged from 4% to 82%. Each category contains ten documents, so these are preliminary results.
 
-This repository contains the prompts, response schemas, scoring code, blur generator and three synthetic examples. The examples are development data. Exclude them from held-out evaluations.
+This repository contains the prompts, response schemas, scoring code, blur generator and [one complete pilot sample per document type](samples/). The examples are development data. Exclude them from held-out evaluations.
 
 ## Research progress
 
@@ -29,7 +29,7 @@ npm install --no-save --no-package-lock sharp@0.35.6
 node generate.cjs samples regenerated-v1
 ```
 
-The generator requires a fresh output directory. It writes 28 PNGs and a checksum manifest from four source pages. For your own images, use one directory per document under the input folder, with page-1.png, page-2.png and so on.
+The generator requires a fresh output directory. It writes 49 PNGs and a checksum manifest from seven source images. For your own images, use one directory per document under the input folder, with page-1.png, page-2.png and so on.
 
 Open the [pay stub](samples/pay-stub/page-1.png). Copy its [answer sheet](samples/pay-stub/answer-sheet.json) to prediction.json and change net_pay by one cent. The following command should give 4 of 5 points.
 
@@ -41,11 +41,11 @@ python3 score.py samples/pay-stub/answer-sheet.json prediction.json
 
 | Document and prompt | Scored items | Sample |
 |---|---|---|
-| [Bank statement](prompts/bank-statement.txt) | Six fields plus six cells per transaction, up to two transactions per page | [Example response](examples/bank-statement.json) |
+| [Bank statement](prompts/bank-statement.txt) | Six fields plus six cells per transaction, up to two transactions per page | [Image and key](samples/bank-statement/) |
 | [W-2](prompts/w2.txt) | Tax year, employee, employer, wages | [Image and key](samples/w2/) |
 | [Pay stub](prompts/pay-stub.txt) | Employee, employer, pay date, current gross and net pay | [Image and key](samples/pay-stub/) |
 | [Purchase agreement](prompts/purchase-agreement.txt) | Buyers, sellers, address, price, closing date | [Two pages and key](samples/purchase-agreement/) |
-| [Driver’s licence](prompts/driver-licence.txt) | Name, number, state, birth date, issue date, expiry date, address | [Example response](examples/driver-licence.json) |
+| [Driver’s licence](prompts/driver-licence.txt) | Name, number, state, birth date, issue date, expiry date, address | [Front, back and key](samples/driver-licence/) |
 
 Use the matching [JSON schema](schemas/) for each response. The [examples](examples/) illustrate the format with fictional values. The answer sheets in samples correspond to the actual pages.
 
@@ -78,6 +78,10 @@ This research concerns document reading only. It makes no decisions about people
 
 ## Data and permissions
 
-The three generated specimens and their keys retain their individual MIT notices for the [W-2](samples/w2/LICENSE), [pay stub](samples/pay-stub/LICENSE) and [agreement](samples/purchase-agreement/LICENSE). Their original identifiers are w2-01, paystub-04 and pa-01. Keep the corresponding notices with redistributed copies.
+The five synthetic samples below are original pilot inputs with their scored answer sheets. Keep the applicable MIT notices with redistributed copies.
 
-The pilot uses the [synthetic bank statement dataset by Panhapich Uk](https://huggingface.co/datasets/Panhapich/bank-statement-structure-recognition/blob/afce6f870c49e8f3a870bc10ff687aebd579f5ff/README.md). Extraction answers were prepared separately. Bank and licence images are withheld pending redistribution review. The sample licences apply only to the specified materials.
+- **Bank statement 016** comes from [Panhapich Uk’s Synthetic Bank Statement Table Structure Dataset](https://huggingface.co/datasets/Panhapich/bank-statement-structure-recognition/blob/afce6f870c49e8f3a870bc10ff687aebd579f5ff/README.md). We preserved the original [image](samples/bank-statement/page-1.png) and prepared the [v2 answer sheet](samples/bank-statement/answer-sheet.json) separately. [Source and MIT notice](samples/bank-statement/LICENSE)
+- **Driver’s licence DL-03** is a fictional Texas research sample with an AI-generated portrait. Both sides are marked “NOT VALID ID”. Submit the [front](samples/driver-licence/page-1.png) and [back](samples/driver-licence/page-2.png) together in that order and score one response against the [answer sheet](samples/driver-licence/answer-sheet.json). [MIT notice](samples/driver-licence/LICENSE)
+- **W-2 w2-01, pay stub paystub-04 and purchase agreement pa-01** were generated for this study. Their images and keys have individual MIT notices for the [W-2](samples/w2/LICENSE), [pay stub](samples/pay-stub/LICENSE) and [agreement](samples/purchase-agreement/LICENSE).
+
+These notices apply only to the specified materials.
