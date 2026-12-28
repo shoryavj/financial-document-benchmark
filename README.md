@@ -2,7 +2,11 @@
 
 How does image blur affect the accuracy, response time and cost of extracting printed information from US financial documents?
 
-**Pilot protocol v0.2 · Full comparison pending.** This repository contains the prompts, response schemas, scoring code, blur generator and three synthetic examples. The examples are development data. Exclude them from held-out evaluations.
+**[v0.3 · OpenAI pilot results](RESULTS.md)** · [Download the aggregate data](results/openai.csv)
+
+We compared four models on 50 synthetic documents under seven image conditions. At Medium reasoning, all four read every requested field on the original W-2s, pay stubs and purchase agreements correctly. With 15-pixel motion blur, purchase agreement accuracy ranged from 4% to 82%. Each category contains ten documents, so these are preliminary results.
+
+This repository contains the prompts, response schemas, scoring code, blur generator and three synthetic examples. The examples are development data. Exclude them from held-out evaluations.
 
 ## Research progress
 
@@ -11,8 +15,9 @@ How does image blur affect the accuracy, response time and cost of extracting pr
 | 19 Dec 2026 | Prepared 50 synthetic documents and their reference answers. Generated seven image conditions for each document. |
 | 24 Dec 2026 | [Checked the prompts on 24 clear documents](PROMPT_TEST.md). Two bank statements exposed different errors. |
 | 26 Dec 2026 | Published the [updated methodology](#pilot-design) and [scoring rules](SCORING.md) before running the full pilot. |
+| 28 Dec 2026 | Completed the [OpenAI pilot](RESULTS.md) with 6,300 requests. The report separates document types, image conditions and reasoning settings. |
 
-**Next** — compare models on the same 350 document versions. [Version history](CHANGELOG.md)
+**Next** — extend the comparison to other providers using the same inputs. [Version history](CHANGELOG.md)
 
 ## Try it locally
 
