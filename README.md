@@ -2,9 +2,11 @@
 
 How does image blur affect the accuracy, response time and cost of extracting printed information from US financial documents?
 
-**[v0.3 · OpenAI pilot results](RESULTS.md)** · [Download the aggregate data](results/openai.csv)
+**[v0.4 · Nine-model pilot](RESULTS.md)** · [Methodology](METHODOLOGY.md) · [Primary CSV](results/medium.csv) · [Vertex AI supplement](results/vertex-ai/)
 
-We compared four models on 50 synthetic documents under seven image conditions. At Medium reasoning, all four read every requested field on the original W-2s, pay stubs and purchase agreements correctly. With 15-pixel motion blur, purchase agreement accuracy ranged from 4% to 82%. Each category contains ten documents, so these are preliminary results.
+Four OpenAI models and five Gemini models read the same 50 synthetic documents at Medium reasoning. The comparison covers 9,450 requests. The Google runs in the primary tables all used the Gemini Developer API.
+
+**Which documents were hardest to read?** Under 9-pixel horizontal motion blur, the nine models scored between 21.86% and 80.82% on bank statements. Eight scored 100% on driver’s licences under that same setting. The tasks differ in text size, layout and number of requested fields. These results describe ten documents of each type.
 
 This repository contains the prompts, response schemas, scoring code, blur generator and [one complete pilot sample per document type](samples/). The examples are development data. Exclude them from held-out evaluations.
 
@@ -15,9 +17,10 @@ This repository contains the prompts, response schemas, scoring code, blur gener
 | 19 Dec 2026 | Prepared 50 synthetic documents and their reference answers. Generated seven image conditions for each document. |
 | 24 Dec 2026 | [Checked the prompts on 24 clear documents](PROMPT_TEST.md). Two bank statements exposed different errors. |
 | 26 Dec 2026 | Published the [updated methodology](#pilot-design) and [scoring rules](SCORING.md) before running the full pilot. |
-| 28 Dec 2026 | Completed the [OpenAI pilot](RESULTS.md) with 6,300 requests. The report separates document types, image conditions and reasoning settings. |
+| 28 Dec 2026 | Completed the [OpenAI pilot](OPENAI.md) with 6,300 requests. The report separates document types, image conditions and reasoning settings. |
+| 31 Dec 2026 | Added five Gemini models and retained the four OpenAI Medium runs. Reported three Vertex AI runs separately. |
 
-**Next** — extend the comparison to other providers using the same inputs. [Version history](CHANGELOG.md)
+[Version history](CHANGELOG.md)
 
 ## Try it locally
 
@@ -62,13 +65,10 @@ Keep the original sign and column. Score printed values separately from blank ce
 
 ## Pilot design
 
-- Ten synthetic documents per category give 50 documents and 91 pages. Seven versions produce 350 document inputs and 637 page images. The independent sample size remains 50.
-- Begin with the original PNGs, longest side 1,684 pixels. Generate each condition directly from those pixels. Gaussian blur uses sigma 1, 2 or 3 pixels, approximated with three extended box passes per axis. Horizontal motion blur averages over 3, 9 or 15 pixels. Both replicate edges. Equal numeric settings do not imply equal difficulty.
-- Send all pages in order under one condition, with only the corresponding prompt and response format. Keep answers, filenames and condition labels out of the request. Use the same inputs across models.
-- Use Off and Medium reasoning where supported. Run each input three times per supported setting, giving 1,050 requests per setting per model. Compare models at shared settings and report unsupported settings separately. Randomize order and record it. Specify model versions, reasoning options, API route, region, service tier and output allowance before comparison. Disable caching where possible and record reported reuse. Missing usage stays unknown.
-- Measure time from request dispatch to complete response. Track preprocessing, errors, retries, token usage and costs separately. Document the pricing date. Compare within each document category and group repeated observations by source document when estimating uncertainty.
-- Apply the [scoring rules](SCORING.md). The scorer expects normalized ISO dates and US dollar strings. Validate schema compliance separately. Omitted fields lose individual points. Use `--incomplete` for truncated requests to score the whole response zero. Unparseable JSON also scores zero. Transaction rows align by position.
-- Select the size of a separate main study after examining pilot variability. Synthetic blur does not represent every camera or scanning defect.
+- Use ten documents per type, 91 pages in total. One original and six blurred versions give 350 inputs and 637 page images.
+- Submit every page of a document together. Repeat each input three times per model, giving 1,050 attempts. The nine-model comparison uses Medium reasoning throughout.
+- Compare accuracy, time, cost and failures within each document type and blur condition. Count incomplete responses as zero. Score blank bank cells separately.
+- See the [methodology](METHODOLOGY.md) for exact model IDs, generation settings, API differences, pricing and limitations. The [v0.3 report](OPENAI.md) retains the Off runs for Luna and Terra.
 
 ## Possible follow-up on human review
 
