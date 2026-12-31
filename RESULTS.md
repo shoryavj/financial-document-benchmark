@@ -4,6 +4,8 @@
 
 Four OpenAI and five Gemini models each received 1,050 requests at Medium reasoning. The 9,450 attempts cover 50 distinct synthetic documents. We used the Gemini Developer API for all five Google models in these tables.
 
+[Overall accuracy for all nine models](README.md#overall-field-accuracy) · [How the two averages differ](METHODOLOGY.md#overall-field-accuracy)
+
 ## What changed with blur?
 
 - On original bank statements, five models read all 636 printed values. Under 9 px motion blur, Gemini 3.8 Flash read 514 of 636 (80.82%), the highest score in that condition.

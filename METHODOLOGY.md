@@ -41,11 +41,20 @@ We used no explicit caching. Both CSVs report cache reads from returned usage. A
 
 ## Scoring and failures
 
-For a given document type, model and image condition, divide the number of correct printed values by all expected printed values across 30 attempts. We pool field counts within that group, so statements with more selected transactions contribute more values. We do not rank models by averaging across conditions.
+For a given document type, model and image condition, divide the number of correct printed values by all expected printed values across 30 attempts. We pool field counts within that group, so statements with more selected transactions contribute more values. The primary results compare models within each document type and image condition.
 
 For bank statements, the first two actual transactions on each page are scored in printed order. A statement period earns one point only if both dates match. Blank cells are checked separately. See [the scorer](score.py) and [field rules](SCORING.md).
 
 Truncation, unparseable output or delivery failure earns zero for the entire response. Missing fields in an otherwise complete object lose their own points. Each attempt stays in the denominator. We rescored all 8,400 Gemini attempts across both APIs against the public scorer and matched the saved counts. The [v0.3 checks](OPENAI.md#protocol-and-exceptions) covered the OpenAI runs.
+
+## Overall field accuracy
+
+The [primary summary](README.md#overall-field-accuracy) and [Vertex AI summary](results/vertex-ai/#overall-field-accuracy) use the same calculations on separate CSVs. Group rows by model within each file. Use the counts before rounding.
+
+- **Equal weight per document type.** Calculate `correct / expected` for each of the 35 rows per model. Average the 35 ratios and multiply by 100. Each document type contributes one fifth and each image condition one seventh.
+- **All fields pooled.** Divide the sum of `correct` by the sum of `expected` and multiply by 100. Bank statements supply 4,452 of 8,862 scored values (50.24%) because the task includes transaction cells.
+
+For example, Sol averaged 95.34% with equal weights and read 8,083 of 8,862 fields correctly (91.21%) when pooled. Both summaries include all three repetitions and score incomplete responses as zero. The 8,862 values include repeated observations of the same fields. Small differences between averages do not establish a reliable lead on new documents.
 
 ## Timing and cost
 

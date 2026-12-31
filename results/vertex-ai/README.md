@@ -6,6 +6,20 @@ These 3,150 attempts ran on 29 December 2026 UTC through the Vertex AI global en
 
 The Flash models later ran through the Gemini Developer API with the same request bodies. The runs occurred at different times. Differences in speed or accuracy cannot be attributed to the API alone.
 
+## Overall field accuracy
+
+| Model | Equal weight per document type | All fields pooled | Correct fields out of 8,862 |
+|---|---:|---:|---:|
+| Gemini 4 Argon | 96.05% | 93.60% | 8,295 |
+| Gemini 3.8 Flash | 93.14% | 89.81% | 7,959 |
+| Gemini 3.5 Flash-Lite | 90.12% | 84.79% | 7,514 |
+
+The first percentage averages the 35 document-type and image-condition scores. The second divides all correct fields by all expected fields. Both include failures. [Calculation details](../../METHODOLOGY.md#overall-field-accuracy)
+
+**Where did Argon stand out?** Its score exceeded the highest of the [nine primary scores](../../RESULTS.md) in four of 35 comparisons. Three were bank statements (Gaussian σ 3, motion 9 px and motion 15 px). The fourth was driver’s licences at 15 px motion blur. Argon tied the highest score in 26 comparisons and scored lower in five. These counts use unrounded field ratios. The runs differ in model, API and timing, so the results do not isolate a platform effect.
+
+## Results by document type
+
 Each cell covers 10 documents × 3 repetitions. The first column of scores uses the original images. The next three use Gaussian blur (σ in pixels). The last three use horizontal motion blur (length in pixels).
 
 Field accuracy includes failed attempts, which score zero. Expand any table for mean time per attempt, cost for all 30 attempts and unfinished counts. A dagger (†) marks cost totals missing usage for one or more attempts. Estimates include the Flash 3.8 promotion and exclude account credits.

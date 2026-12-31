@@ -6,6 +6,26 @@ How does image blur affect the accuracy, response time and cost of extracting pr
 
 Four OpenAI models and five Gemini models read the same 50 synthetic documents at Medium reasoning. The comparison covers 9,450 requests. The Google runs in the primary tables all used the Gemini Developer API.
 
+## Overall field accuracy
+
+**GPT-6.2 Sol had the highest average in the primary pilot (95.34%).** Each document type contributes 20% to this average, with equal weight for all seven image conditions. Pooling all fields gives bank statements about half the weight because they contain more scored values. Both measures count failed attempts as zero.
+
+| Model | Equal weight per document type | All fields pooled | Correct fields out of 8,862 |
+|---|---:|---:|---:|
+| GPT-6.2 Sol | 95.34% | 91.21% | 8,083 |
+| GPT-6.3 Astra | 94.49% | 89.12% | 7,898 |
+| Gemini Helium | 94.44% | 90.37% | 8,009 |
+| Gemini 3.8 Flash | 93.90% | 90.79% | 8,046 |
+| Gemini 4 Carbon | 93.51% | 88.66% | 7,857 |
+| Gemini 4 Neon | 92.29% | 86.93% | 7,704 |
+| Gemini 3.5 Flash-Lite | 90.45% | 84.88% | 7,522 |
+| GPT-6.1 Terra | 89.96% | 82.01% | 7,268 |
+| GPT-6 Luna | 76.75% | 70.66% | 6,262 |
+
+**Separate Vertex AI runs.** Gemini 4 Argon averaged **96.05%** and correctly extracted **8,295 of 8,862 fields (93.60%)**. It ran through a different Google API. See the [three Vertex AI summaries](results/vertex-ai/#overall-field-accuracy) and [how we calculated both percentages](METHODOLOGY.md#overall-field-accuracy).
+
+## Results by document type
+
 **Which documents were hardest to read?** Under 9-pixel horizontal motion blur, the nine models scored between 21.86% and 80.82% on bank statements. Eight scored 100% on driver’s licences under that same setting. The tasks differ in text size, layout and number of requested fields. These results describe ten documents of each type.
 
 This repository contains the prompts, response schemas, scoring code, blur generator and [one complete pilot sample per document type](samples/). The examples are development data. Exclude them from held-out evaluations.
@@ -19,6 +39,8 @@ This repository contains the prompts, response schemas, scoring code, blur gener
 | 26 Dec 2026 | Published the [updated methodology](#pilot-design) and [scoring rules](SCORING.md) before running the full pilot. |
 | 28 Dec 2026 | Completed the [OpenAI pilot](OPENAI.md) with 6,300 requests. The report separates document types, image conditions and reasoning settings. |
 | 31 Dec 2026 | Added five Gemini models and retained the four OpenAI Medium runs. Reported three Vertex AI runs separately. |
+
+**Next planned comparison** — Claude models through Amazon Bedrock on the same pilot inputs.
 
 [Version history](CHANGELOG.md)
 
